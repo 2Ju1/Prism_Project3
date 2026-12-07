@@ -1,0 +1,4 @@
+term,slope_shared_language,slope_different_language,interaction_coefficient,interaction_partial_r,qap_permutations,qap_two_sided_p,pairs,partial_r,slope_log_log
+migration_x_shared_official_language,0.020689942747229725,0.10078346036509928,-0.08009351761786955,-0.10961877471515999,999.0,0.001,,,
+migration_slope_within_shared_official_language,,,,,,,534.0,0.08057744561274834,0.03473280911830283
+migration_slope_within_different_official_language,,,,,,,4296.0,0.13185215744765333,0.06402972121489484

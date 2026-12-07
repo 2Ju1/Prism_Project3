@@ -1,0 +1,132 @@
+{
+  "markets": {
+    "ar": "Argentina",
+    "at": "Austria",
+    "au": "Australia",
+    "be": "Belgium",
+    "bg": "Bulgaria",
+    "bo": "Bolivia",
+    "br": "Brazil",
+    "ca": "Canada",
+    "ch": "Switzerland",
+    "cl": "Chile",
+    "co": "Colombia",
+    "cr": "Costa Rica",
+    "cz": "Czechia",
+    "de": "Germany",
+    "dk": "Denmark",
+    "do": "Dominican Republic",
+    "ec": "Ecuador",
+    "ee": "Estonia",
+    "es": "Spain",
+    "fi": "Finland",
+    "fr": "France",
+    "gb": "United Kingdom",
+    "gr": "Greece",
+    "gt": "Guatemala",
+    "hk": "Hong Kong",
+    "hn": "Honduras",
+    "hu": "Hungary",
+    "id": "Indonesia",
+    "ie": "Ireland",
+    "is": "Iceland",
+    "it": "Italy",
+    "jp": "Japan",
+    "lt": "Lithuania",
+    "lu": "Luxembourg",
+    "lv": "Latvia",
+    "mx": "Mexico",
+    "my": "Malaysia",
+    "ni": "Nicaragua",
+    "nl": "Netherlands",
+    "no": "Norway",
+    "nz": "New Zealand",
+    "pa": "Panama",
+    "pe": "Peru",
+    "ph": "Philippines",
+    "pl": "Poland",
+    "pt": "Portugal",
+    "py": "Paraguay",
+    "ro": "Romania",
+    "se": "Sweden",
+    "sg": "Singapore",
+    "sk": "Slovakia",
+    "sv": "El Salvador",
+    "th": "Thailand",
+    "tr": "Türkiye",
+    "tw": "Taiwan",
+    "us": "United States",
+    "uy": "Uruguay",
+    "vn": "Vietnam",
+    "za": "South Africa"
+  },
+  "copy": {
+    "cohort_note": "The EDA uses 34,008 tracks with the same 90-day follow-up. RQ1–3 use a separately defined new-release cohort of 12,788 tracks; adjusted and prediction comparisons use 11,632. These populations should not be compared directly.",
+    "findings": [
+      {
+        "title": "RQ1: The association remains after adjustment.",
+        "value": "+0.054 countries per extra day",
+        "text": "After adjusting for first-day streams, first market, artist history and label, each extra first-week day is linked to 0.033–0.076 more countries (95% CI)."
+      },
+      {
+        "title": "RQ2: The association overlaps with early diffusion.",
+        "value": "+0.054 → +0.013 countries",
+        "text": "Among 11,134 tracks with no new-country entry on days 2–7, the estimated association is smaller."
+      },
+      {
+        "title": "RQ3: Persistence adds predictive information.",
+        "value": "AUC 0.745 → 0.766",
+        "text": "When diffusion on days 2–7 is already known, AUC also rises from 0.794 to 0.802. These are artist-grouped cross-validation results for new releases, not performance on a later external test set."
+      }
+    ],
+    "evidence_titles": [
+      "RQ1: Does the association remain after adjustment?",
+      "RQ2: What changes without first-week diffusion?",
+      "RQ3: Does persistence improve prediction?"
+    ],
+    "evidence_notes": [
+      "The same 11,632-track adjusted sample. Points show the estimated association per extra day in the first week; lines show 95% confidence intervals.",
+      "Separate models for all 11,632 adjusted tracks and 11,134 tracks without diffusion on days 2–7. The difference is not a causal mediation effect.",
+      "Artist-grouped 5-fold cross-validation on the same 11,632 tracks. Circles show performance before adding first-week days; diamonds show performance after. AUC measures ranking ability, not classification accuracy."
+    ],
+    "pair_transition": "Both tracks started similarly and stayed on the charts for a long time, but their country reach differed. RQ1–3 examine whether first-week chart behaviour is associated with later diffusion in a larger new-release cohort. Two examples alone cannot establish why the outcomes differ.",
+    "limits": "Association does not imply causation. Entering a national chart is different from international success defined by artist nationality. Distinguish new releases, all chart tracks and the audio-matched sample, as well as cross-validation and time-based validation."
+  },
+  "eda": [
+    {
+      "question": "Can We Trust the Data?",
+      "why": "Before counting activity days or first entry, check when each national chart was actually observed.",
+      "finding": "An unobserved chart day is different from a day on which a track is absent. Blue lines show recorded entries; grey areas show missing observations, not zero entries.",
+      "next": "Once coverage is clear, does the same stream count represent the same popularity in different markets?"
+    },
+    {
+      "question": "Is Popularity Comparable Across Markets?",
+      "why": "Markets differ in size. Compare absolute streams with a track’s share of streams within its daily chart.",
+      "finding": "These are descriptive summaries for the selected markets. RQ1 uses log(first-day streams) and initial-market fixed effects, not the chart-share measure shown here.",
+      "next": "After considering market differences, do tracks with a stronger start have different later outcomes?"
+    },
+    {
+      "question": "Does a Strong Start Matter?",
+      "why": "Separate early information from later outcomes to explore the role of starting conditions.",
+      "finding": "Day-one inputs are followed by outcomes on days 2–90; first-week inputs are followed by days 8–90. The future windows differ, so their values should not be treated as the same outcome.",
+      "next": "Before asking whether persistence matters, define what it means to stay on a chart and enter a new country."
+    },
+    {
+      "question": "What Does It Mean to Last and Spread?",
+      "why": "Revisit the duration–reach relationship with daily records. Distinguish cumulative from consecutive activity, and simultaneous entry from later entry.",
+      "finding": "Mean country reach increases across activity groups, but the median is one country in every group. A small number of widely diffused tracks can raise the mean.",
+      "next": "Why Do Songs with Similar Beginnings Have Different Outcomes?"
+    }
+  ],
+  "limits": [
+    "Observed associations are not causal effects.",
+    "National chart entry does not represent all Spotify listening.",
+    "The sample contains charting tracks, so this is not a model of success among all released music.",
+    "The first observed chart entry may differ from the actual first entry.",
+    "Country-market entry is different from international expansion defined by artist nationality.",
+    "Keep the new-release, all-track and audio-matched populations separate.",
+    "Artist-grouped cross-validation is not a later external time-based test.",
+    "Interpret results within the observed periods and sample definitions."
+  ],
+  "transition": "Data1 asks which tracks are more likely to enter additional countries, using early chart behaviour, persistence and audio characteristics. Data2 shifts the unit of analysis from individual tracks to relationships between countries: where tracks go and which geographic or cultural patterns accompany their movement."
+}

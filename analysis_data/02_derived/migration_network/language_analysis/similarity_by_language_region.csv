@@ -1,0 +1,5 @@
+value,mean_monthly_jaccard,mean_monthly_jaccard_ex_global,grouping,pairs
+0.0,0.1107,0.0158,shared_official_language,1344
+1.0,0.3789,0.322,shared_official_language,196
+0.0,0.1021,0.0111,same_un_region,1013
+1.0,0.2292,0.0956,same_un_region,527

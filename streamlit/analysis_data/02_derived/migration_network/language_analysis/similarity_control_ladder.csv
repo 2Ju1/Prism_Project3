@@ -1,0 +1,11 @@
+outcome,step,step_label,controls,partial_r,qap_two_sided_p,qap_permutations,pairs
+mean_monthly_jaccard,0,통제 없음,none,0.33412054999294716,0.001,999,1540
+mean_monthly_jaccard,1,+ 거리,log_geographic_distance,0.1351743168207142,0.024,999,1540
+mean_monthly_jaccard,2,+ 같은 대륙,"log_geographic_distance, same_un_region",0.11392308549346855,0.054,999,1540
+mean_monthly_jaccard,3,+ 공용어,"log_geographic_distance, same_un_region, shared_official_language",-0.04278421133178969,0.506,999,1540
+mean_monthly_jaccard,4,+ 차트 규모 차이,"log_geographic_distance, same_un_region, shared_official_language, abs_log_chart_volume_difference",-0.10916251917161404,0.088,999,1540
+mean_monthly_jaccard_ex_global,0,통제 없음,none,0.33666737995576296,0.001,999,1540
+mean_monthly_jaccard_ex_global,1,+ 거리,log_geographic_distance,0.1727690537718541,0.008,999,1540
+mean_monthly_jaccard_ex_global,2,+ 같은 대륙,"log_geographic_distance, same_un_region",0.14972300354785514,0.013,999,1540
+mean_monthly_jaccard_ex_global,3,+ 공용어,"log_geographic_distance, same_un_region, shared_official_language",-0.025954101603096944,0.628,999,1540
+mean_monthly_jaccard_ex_global,4,+ 차트 규모 차이,"log_geographic_distance, same_un_region, shared_official_language, abs_log_chart_volume_difference",-0.10614763313558316,0.017,999,1540

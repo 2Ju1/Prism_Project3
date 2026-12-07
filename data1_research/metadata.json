@@ -1,0 +1,14 @@
+{
+  "source": "Jiwon_semi_final existing result snapshot",
+  "records": 7170112,
+  "tracks": 42289,
+  "eda_n": 34008,
+  "adjusted_n": 33938,
+  "firstweek_n": 12788,
+  "firstweek_adjusted_n": 11632,
+  "firstweek_quiet_n": 11134,
+  "firstweek_period": ["2017-04-01", "2018-10-03"],
+  "markets": 59,
+  "figures": 90,
+  "refit": false
+}

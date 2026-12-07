@@ -1,0 +1,60 @@
+/* Shared Shiny presentation, based on Data1's existing white/green design. */
+.prism-app { color:#26312B; background:#fff; font-family:"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; font-size:15px; line-height:1.6; }
+.prism-app .navbar-default { background:#fff; border:0; border-bottom:1px solid #E5EAE7; border-radius:0; }
+.prism-app .navbar-brand { color:#14633F; font-weight:700; letter-spacing:.5px; }
+.prism-app .navbar-nav { margin-top:6px; margin-bottom:6px; }
+.prism-app .navbar-default .navbar-nav>li>a { color:#52685B; border-radius:6px; padding:10px 16px; }
+.prism-app .navbar-default .navbar-nav>.active>a,
+.prism-app .navbar-default .navbar-nav>.active>a:hover,
+.prism-app .navbar-default .navbar-nav>.active>a:focus { color:#fff; background:#14633F; }
+.prism-app .navbar-default .navbar-nav>li>a:hover { color:#14633F; background:#F4F8F5; }
+.prism-app .prism-page { max-width:1080px; margin:0 auto; padding:32px 0 70px; }
+.prism-app .prism-card { padding:26px 28px; margin:24px 0; border:1px solid #E5EAE7; border-radius:8px; background:#fff; }
+.prism-app .prism-card>h3:first-child { margin-top:0; font-size:23px; }
+.prism-app .prism-page h2 { font-size:28px; font-weight:700; margin-bottom:18px; }
+.prism-app .prism-page h3 { font-weight:600; line-height:1.4; }
+.prism-app .prism-page p { line-height:1.65; }
+.prism-app .nav-tabs { margin:24px 0; border:0; display:flex; flex-wrap:wrap; gap:4px; }
+.prism-app .nav-tabs>li { float:none; margin-bottom:0; }
+.prism-app .nav-tabs>li>a { border:0; border-radius:4px; color:#14633F; padding:10px 15px; }
+.prism-app .nav-tabs>li>a:hover { background:#F4F8F5; border:0; }
+.prism-app .nav-tabs>li.active>a,
+.prism-app .nav-tabs>li.active>a:hover,
+.prism-app .nav-tabs>li.active>a:focus { background:#14633F; color:#fff; border:0; }
+.prism-app .prism-page .well { background:#fff; border:1px solid #E5EAE7; border-radius:8px; box-shadow:none; padding:22px 24px; }
+.prism-app .prism-page .well h2,
+.prism-app .prism-page .well h3 { color:#14633F; overflow-wrap:anywhere; }
+.prism-app .prism-page .text-muted { color:#52685B; }
+.prism-app .prism-page .alert-info,
+.prism-app .prism-page .alert-success { background:#F4F8F5; border:0; border-left:3px solid #A9CDB8; border-radius:6px; color:#26312B; padding:18px 22px; }
+.prism-app .prism-page details { padding:14px 18px; margin:18px 0; background:#F8FAF8; border-radius:6px; }
+.prism-app .prism-page summary { color:#14633F; cursor:pointer; }
+.prism-app .prism-page .form-group { margin-bottom:22px; }
+.prism-app .prism-page .control-label { color:#26312B; font-weight:600; }
+.prism-app .form-control,
+.prism-app .selectize-input { border-color:#D4DED7; border-radius:6px; box-shadow:none; }
+.prism-app .form-control:focus,
+.prism-app .selectize-input.focus { border-color:#14633F; box-shadow:0 0 0 2px rgba(20,99,63,.10); }
+.prism-app .btn-default { background:#fff; border-color:#D4DED7; color:#14633F; border-radius:6px; }
+.prism-app .btn-default:hover { background:#F4F8F5; border-color:#14633F; }
+.prism-app .btn-primary { background:#14633F; border-color:#14633F; }
+.prism-app .irs--shiny .irs-bar,
+.prism-app .irs--shiny .irs-single,
+.prism-app .irs--shiny .irs-from,
+.prism-app .irs--shiny .irs-to { background:#14633F; border-color:#14633F; }
+.prism-app input[type=checkbox],.prism-app input[type=radio] { accent-color:#14633F; }
+.prism-app .prism-page table { width:100%; font-size:14px; }
+.prism-app .prism-page th { background:#F4F8F5; color:#14633F; font-weight:600; border-bottom-color:#D4DED7; }
+.prism-app .prism-page td { border-top-color:#E5EAE7; line-height:1.6; }
+.prism-app .prism-page .shiny-plot-output,.prism-app .prism-page .plotly { max-width:100%; }
+.prism-app .prism-pca .tab-pane[data-value="Shoe Search"]>.row>.col-sm-3 { padding:22px; background:#F4F8F5; border-radius:8px; }
+.prism-app a:focus-visible,.prism-app button:focus-visible,.prism-app summary:focus-visible { outline:2px solid #14633F; outline-offset:3px; }
+@media(max-width:700px) {
+ .prism-app .prism-page { padding:18px 12px 50px; }
+ .prism-app .prism-card { padding:18px; }
+ .prism-app .prism-page h2 { font-size:24px; }
+ .prism-app .prism-card>h3:first-child { font-size:21px; }
+ .prism-app .navbar-default .navbar-nav>li>a { padding:10px 12px; }
+ .prism-app .prism-page .well { padding:18px; }
+ .prism-app .prism-page table { display:block; overflow-x:auto; }
+}

@@ -1,0 +1,49 @@
+source,target,migration,obs,ratio,obs_c,ratio_c,low,home_c,home_share,examples,source_official_languages,target_official_languages
+UA,LV,3187.151,275,7.521,272,8.668,7.521,241,0.886,Close Eyes — DVRST | Fendi — Rakhim | TATU — MORGENSHTERN,ru uk,lv
+UA,EE,4713.44,171,5.237,169,5.674,5.237,116,0.686,TATU — MORGENSHTERN | TEASER — MORGENSHTERN | Селяви — MORGENSHTERN,ru uk,et
+IN,AE,316795.831,105,5.019,81,4.43,4.43,54,0.667,"Arabic Kuthu - Halamithi Habibo (From ""Beast"") — Anirudh Ravichander | Jolly O Gymkhana (From ""Beast"") — Thalapathy Vijay | Enjoy Enjaami — Dhee",en hi,ar
+PK,AE,141878.007,26,4.434,21,3.839,3.839,0,0.0,,en ur,ar
+UA,KR,1890.475,101,4.54,48,3.579,3.579,0,0.0,,ru uk,ko
+EG,UA,729.869,63,4.475,28,3.465,3.465,0,0.0,,ar,ru uk
+KR,KZ,2203.413,37,4.005,20,3.456,3.456,1,0.05,Dreamers [Music from the FIFA World Cup Qatar 2022 Official Soundtrack] — Jung Kook,ko,kk ru
+KR,TW,2678.928,161,3.224,159,3.151,3.151,52,0.327,"Dreamers [Music from the FIFA World Cup Qatar 2022 Official Soundtrack] — Jung Kook | Peaches (Remix) feat. Ludacris, Usher & Snoop Dogg — Justin Bieber | MY BAG — i-dle",ko,zh
+KR,VN,28896.886,97,3.141,94,3.144,3.141,10,0.106,Dreamers [Music from the FIFA World Cup Qatar 2022 Official Soundtrack] — Jung Kook | Spring Day — BTS | Cold Blooded — Jessi,ko,vi
+TH,ID,3534.046,246,3.172,243,3.085,3.085,37,0.152,Chasing Fire — Lauv | Getting Over You — Lauv | BBoom BBoom — MOMOLAND,th,id
+PK,SA,213960.654,20,3.056,20,3.026,3.026,1,0.05,Bicycle — RM,en ur,ar
+SK,CZ,9273.026,334,2.649,335,2.79,2.649,132,0.394,Gimme More — Britney Spears | Love Tonight — Shouse | looking at porn — Karin Ann,sk,cs
+UA,LT,6762.245,91,2.611,88,2.919,2.611,53,0.602,Miss You - Bonus Track — Oliver Tree | RAVE — Dxrk ダーク | WASTE — KXLLSWXTCH,ru uk,lt
+TH,VN,11389.625,223,3.098,180,2.6,2.6,30,0.167,Chasing Fire — Lauv | La Vie en Rose — IZ*ONE | Adios — EVERGLOW,th,vi
+LV,EE,417.425,275,2.601,263,2.593,2.593,8,0.03,You — Erd1 | Шантаж — Max Korzh | X.O — The Limba,lv,et
+LV,UA,1230.546,131,2.542,88,2.96,2.542,20,0.227,Move Your Body — Öwnboss | Kosandra — Miyagi & Andy Panda | Не Бруклин — МОТ,lv,ru uk
+PH,AE,73876.12,140,2.538,135,2.816,2.538,75,0.556,At My Worst — Pink Sweat$ | Pano — Zack Tabudlo | sun and moon — anees,en fil,ar
+CZ,SK,8390.46,350,2.525,329,2.729,2.525,165,0.502,LALALALALALALALALALA — MIKOLAS | Vrátím se až vydělám — Hard Rico | Ice Cold — CA$HANOVA BULHAR,cs,sk
+IN,EG,2296.777,26,2.519,26,2.834,2.519,0,0.0,,en hi,ar
+ID,MY,159033.978,217,2.468,204,2.591,2.468,102,0.5,Dandelions — Ruth B. | Somewhere Only We Know — Keane | Homesick — Dua Lipa,id,ms
+VN,ID,5101.479,162,2.51,160,2.424,2.424,5,0.031,Klein Lodge Sthe — David Sarah UuI | Deanna Junctions Ninl — David Sarah UuI | Jewel Ford Ivi — David Sarah UuI,vi,id
+EG,KR,973.998,59,2.998,30,2.417,2.417,0,0.0,,ar,ko
+PH,ID,2128.849,191,2.356,187,2.489,2.356,17,0.091,Nothing — Bruno Major | Malibu Nights — LANY | Give Me Your Forever — Zack Tabudlo,en fil,id
+AE,KR,808.884,113,2.326,83,2.647,2.326,0,0.0,,ar,ko
+VN,KR,42873.526,108,2.588,62,2.323,2.323,6,0.097,Lie — BTS | Serendipity (Full Length Edition) — BTS | Awake — BTS,vi,ko
+VN,IN,2686.229,76,2.614,53,2.319,2.319,0,0.0,,vi,en hi
+TH,PH,4639.387,265,2.327,263,2.271,2.271,7,0.027,Chasing Fire — Lauv | Getting Over You — Lauv | Champion - Remix — Fall Out Boy,th,en fil
+MY,PH,15346.503,400,2.256,393,2.298,2.256,8,0.02,Into the Unknown — Idina Menzel | Show Yourself — Idina Menzel | Make You Mine — PUBLIC,ms,en fil
+TW,TH,6465.321,279,2.24,249,2.277,2.24,19,0.076,Somebody — The Chainsmokers | Sour Diesel — ZAYN | Three Little Birds — Maroon 5,zh,th
+MY,ID,164996.698,267,2.212,259,2.226,2.212,19,0.073,After School — Weeekly | Mixtape : OH — Stray Kids | Daisy — PENTAGON,ms,id
+BR,PY,8329.465,180,2.2,165,2.268,2.2,73,0.442,Parado no Bailão — MC L da Vinte | Encaixa — MC Kevinho | Ameaça — Paulo Pires,pt,es gn
+IN,MA,523.329,29,2.175,31,2.471,2.175,1,0.032,Love Your Voice — JONY,en hi,ar fr tzm
+SE,NO,4309.411,264,2.13,249,2.143,2.13,109,0.438,Hey Brother — Avicii | Silhouettes - Original Radio Edit — Avicii | Don't Worry Bout Me — Zara Larsson,sv,nb nn no
+TW,VN,43401.994,209,2.115,198,2.202,2.115,11,0.056,Somebody — The Chainsmokers | Akuma no Ko — Ai Higuchi | TWIT — HWASA,zh,vi
+EG,IN,1845.343,29,2.115,25,2.352,2.115,0,0.0,,ar,en hi
+KR,SG,1211.161,114,2.141,114,2.098,2.098,21,0.184,"Dreamers [Music from the FIFA World Cup Qatar 2022 Official Soundtrack] — Jung Kook | Cold Blooded — Jessi | Love, Maybe — MeloMance",ko,en ms ta zh
+TH,JP,16455.043,245,2.078,245,2.078,2.078,3,0.012,好きと言わせたい — IZ*ONE,th,ja
+IN,JP,6986.955,97,2.075,97,2.262,2.075,0,0.0,,en hi,ja
+LT,LV,371.021,259,2.066,241,2.118,2.066,27,0.112,Love Tonight (Edit) — Shouse | Daddy Issues — The Neighbourhood | WORTH NOTHING (feat. Oliver Tree) - Fast & Furious: Drift Tape/Phonk Vol 1 — TWISTED,lt,lv
+MY,TW,3787.071,374,2.063,356,2.062,2.062,20,0.056,"Into the Unknown — Idina Menzel | Show Yourself — Idina Menzel | Rosario (Feat. CL, ZICO) — Epik High",ms,zh
+HK,TH,2569.181,243,2.058,217,2.115,2.058,6,0.028,The Hills — The Weeknd | Can't Feel My Face — The Weeknd | Deserve (feat. Travis Scott) — Kris Wu,en zh,th
+SA,IN,256352.609,55,2.049,58,2.749,2.049,6,0.103,Vulnerable — Selena Gomez | Ring — Selena Gomez | Let Me Get Me — Selena Gomez,ar,en hi
+VN,TH,10620.413,154,2.039,151,2.14,2.039,22,0.146,Cheating on You — Charlie Puth | Klein Lodge Sthe — David Sarah UuI | Jewel Ford Ivi — David Sarah UuI,vi,th
+ZA,SA,2017.376,155,2.192,152,2.037,2.037,1,0.007,FIND YOUR WAY BACK — Beyoncé,en,ar
+VN,JP,128666.58,202,2.059,201,2.034,2.034,7,0.035,Blood Sweat & Tears — BTS | Burning Up (Fire) — BTS | I Knew You Were Trouble. — Taylor Swift,vi,ja
+TW,MY,3566.805,264,2.029,254,2.052,2.029,37,0.146,Somebody — The Chainsmokers | Sour Diesel — ZAYN | Palette (feat. G-DRAGON) — IU,zh,ms
+AE,KZ,476.968,42,2.013,30,2.274,2.013,1,0.033,Hex — 80purppp,ar,kk ru
+BG,UA,356.105,81,2.005,54,2.252,2.005,0,0.0,,bg,ru uk

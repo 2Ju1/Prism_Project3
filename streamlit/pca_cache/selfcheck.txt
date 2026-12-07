@@ -1,0 +1,4 @@
+selfcheck_01.png
+selfcheck_02.png
+selfcheck_03.png
+selfcheck_04.png
