@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
@@ -46,7 +47,11 @@ GRID_MIN_PAIRS = 20
 GRID_SPLITS = {"All pairs": "none", "Split by language": "lang", "Split by language and distance": "both"}
 MIGRATION_LEVELS_EN = ["Very few", "Few", "Medium", "Many", "Very many"]
 DIST_EN = {"가까움": "Near", "중간": "Mid", "멂": "Far"}
-HOME_MODES = {"All songs": "obs_c", "Hits passing through": "pass_c", "Songs that hit first in the start country": "home_c"}
+HOME_MODES = {"All songs": "obs_c", "Passing-through hits": "pass_c", "First-hit songs": "home_c"}
+HOME_DEF = {"obs_c": "Every song that charted in the start country and then entered the destination's chart for the first time.",
+            "pass_c": "Songs that had charted somewhere else first, or debuted in several countries on the same day.",
+            "home_c": "Songs whose first chart day was in the start country alone, before any other country. This does not mean the song was made there."}
+DIST_COLORS = {"Near": "#08306B", "Mid": "#2171B5", "Far": "#6BAED6"}
 HOME_MIN_SONGS = 30
 JOURNEY_HOOK, JOURNEY_END = "No se habla de Bruno", "Jugaste y Sufrí"
 DIVERGING = [[0, "#2166AC"], [0.5, "#F7F7F7"], [1, "#B2182B"]]
@@ -146,10 +151,18 @@ def journey_summary(D, title, k):
     g = journey_groups(D, title, k); got = set(g["j"].country)
     mo = [m for m in g["migrant"] if m not in g["same"]]; bo = [m for m in g["migrant"] if m in g["same"]]
     lo = [m for m in g["same"] if m not in g["migrant"]]
-    chip = lambda c, label, codes: (f"<span style='border:2px solid {c}; border-radius:6px; padding:2px 8px; margin-left:8px; color:{c};'>"
-                                    f"<b>{sum(x in got for x in codes)}/{len(codes)}</b> {label}</span>")
-    return (f"<p style='font-size:16px;'><b>{title}</b> · {en(g['origin'])} → {len(g['j']) - 1} countries"
-            + chip(RING_MIGRANT, "migrant partners only", mo) + chip(BOTH_COLOR, "both", bo) + chip(LANG_COLORS[1], "same language only", lo) + "</p>")
+
+    def card(c, label, codes):  # 무리마다 '몇 곳 중 몇 곳에 올랐나'를 숫자와 짧은 막대로
+        a, b = sum(x in got for x in codes), len(codes); w = round(100 * a / b) if b else 0
+        return (f"<div style='flex:1; min-width:170px; border:2px solid {c}; border-radius:8px; padding:8px 12px;'>"
+                f"<div style='font-size:13px; color:{c};'>{label}</div><div style='font-size:24px; font-weight:700; color:{c};'>{a}"
+                f"<span style='font-size:15px; color:#777;'> of {b} charted</span></div>"
+                f"<div style='height:8px; background:#EEF0F2; border-radius:4px;'><div style='width:{w}%; height:8px; background:{c}; border-radius:4px;'></div></div></div>")
+    return (f"<p style='font-size:16px; margin-bottom:6px;'><b>{title}</b> · started in {en(g['origin'])} · reached {len(g['j']) - 1} other countries</p>"
+            "<div style='display:flex; gap:12px; flex-wrap:wrap;'>"
+            + card(RING_MIGRANT, "Top migrant partners only", mo) + card(BOTH_COLOR, "Both", bo) + card(LANG_COLORS[1], "Same language only", lo) + "</div>"
+            f"<p style='color:#6c757d; margin-top:6px;'>Map: <b>outline</b> = countries we compare · <b style='color:{SONG_COLOR}'>filled</b> = countries where "
+            "the song charted · ★ = start. One song is one example; ② checks all routes.</p>")
 
 
 @st.cache_resource(show_spinner=False, max_entries=200)  # 같은 설정의 그림은 다시 만들지 않음
@@ -260,21 +273,25 @@ def circles(_D, n):
     lab["anchor"] = np.where(lab.x < -0.3, "right", np.where(lab.x > 0.3, "left", "center"))
     n_song_ok = int((u.exp >= D2_SONG_MIN_EXPECTED).sum())
     chance = int((people.exp >= D2_SONG_MIN_EXPECTED).sum()) * len(songs) / n_song_ok
+    same_p, same_s = int((people.shared_official_language == 1).sum()), int((songs.shared_official_language == 1).sum())
+    ratio_txt = f" · {len(both) / chance:.0f}× chance, from only {len(both)} routes" if chance > 0 else ""
     items = [f"<b>{i + 1}</b> {a} – {b}" for i, (a, b) in enumerate(zip(bk.sa, bk.sb))] or ["none"]
     both_list = "<br>".join("     ".join(items[i:i + 4]) for i in range(0, len(items), 4))
     ann = [dict(x=x + s, y=y, text=t, xanchor=a, showarrow=False, font=dict(size=13, color="#666"))
            for s in (-CX, CX) for x, y, t, a in zip(lab.x, lab.y, lab.group, lab.anchor)]
-    ann += [dict(x=-CX, y=1.4, text=f"<b>Top {n} routes: migrants vs expected</b>", showarrow=False, font=dict(size=15, color=RING_MIGRANT)),
+    ann += [dict(x=-CX, y=1.75, text=f"<b>Same language: {same_p}/{n}</b>", showarrow=False, font=dict(size=22, color=RING_MIGRANT)),
+            dict(x=CX, y=1.75, text=f"<b>Same language: {same_s}/{n}</b>", showarrow=False, font=dict(size=22, color=LANG_COLORS[1])),
+            dict(x=-CX, y=1.4, text=f"<b>Top {n} routes: migrants vs expected</b>", showarrow=False, font=dict(size=15, color=RING_MIGRANT)),
             dict(x=CX, y=1.4, text=f"<b>Top {n} routes: songs vs expected</b>", showarrow=False, font=dict(size=15, color=LANG_COLORS[1])),
             dict(x=0, y=-1.3, yanchor="top", showarrow=False, font=dict(size=13, color=BOTH_COLOR),
-                 text=f"<b>In both circles: {len(both)} routes</b> <span style='color:#777'>(by chance ≈ {chance:.1f})</span><br>{both_list}"),
+                 text=f"<b>In both circles: {len(both)} routes</b> <span style='color:#777'>(by chance ≈ {chance:.1f}{ratio_txt})</span><br>{both_list}"),
             dict(x=0, y=-1.95, showarrow=False, font=dict(size=13),
                  text=(f"<span style='color:{RING_MIGRANT}'>━</span> Migrant route   <span style='color:{LANG_COLORS[1]}'>━</span> Song route · same language   "
                        f"<span style='color:{LANG_COLORS[0]}'>━</span> Song route · different language   <span style='color:{BOTH_COLOR}'>━</span> Overlap"))]
     # 넓은 화면에서 원이 작아지지 않게 그림 크기를 정해 둔다 (가로 8.9칸 × 세로 3.7칸, 한 칸 ≈ 130px)
-    fig.update_layout(annotations=ann, width=1150, height=500, margin=dict(l=0, r=0, t=0, b=0), plot_bgcolor="white", dragmode=False,
+    fig.update_layout(annotations=ann, width=1150, height=530, margin=dict(l=0, r=0, t=0, b=0), plot_bgcolor="white", dragmode=False,
                       xaxis=dict(visible=False, range=[-CX - 2.1, CX + 2.1], fixedrange=True),
-                      yaxis=dict(visible=False, range=[-2.1, 1.6], scaleanchor="x", fixedrange=True))
+                      yaxis=dict(visible=False, range=[-2.1, 1.95], scaleanchor="x", fixedrange=True))
     return fig
 
 
@@ -444,15 +461,50 @@ def home_routes(_D, sel, n=8):
     lab = [f"{en(a)} → {en(b)}" for a, b in zip(s.source_market, s.target_market)]
     ex = ["<br>e.g. " + e.replace(" | ", "<br>e.g. ") if e else "" for e in s.home_ex]
     fig = go.Figure()
-    fig.add_bar(y=lab, x=s.home_c, orientation="h", name="Hit first in the start country", marker_color=HOME_COLOR, hoverinfo="text",
+    fig.add_bar(y=lab, x=s.home_c, orientation="h", name="First-hit songs", marker_color=HOME_COLOR, hoverinfo="text",
                 hovertext=[f"{l}<br>{h} of {o} songs hit first in {en(a)}{e}" for l, h, o, a, e in zip(lab, s.home_c, s.obs_c, s.source_market, ex)])
-    fig.add_bar(y=lab, x=s.pass_c, orientation="h", name="Passing through", marker_color="#C3CCD3", hoverinfo="text",
+    fig.add_bar(y=lab, x=s.pass_c, orientation="h", name="Passing-through hits", marker_color="#C3CCD3", hoverinfo="text",
                 hovertext=[f"{l}<br>{p} songs started elsewhere" for l, p in zip(lab, s.pass_c)])
     fig.update_layout(barmode="stack", height=330, margin=dict(t=30, l=10), dragmode=False,
                       xaxis=dict(title="Songs that crossed", fixedrange=True), yaxis=dict(title="", fixedrange=True, automargin=True),
                       title=dict(text=f"<b>{list(home_rows(pr))[sel[0] - 1]} · migrants: {MIGRATION_LEVELS_EN[sel[1] - 1]}</b> — busiest routes", font=dict(size=14), x=0),
                       legend=dict(orientation="h", y=-0.2, x=0))
     return fig
+
+
+# 공용어가 다른 나라쌍만: 거리별로 이주민 수에 따라 '예상의 몇 배'가 어떻게 바뀌나 (히트맵과 같은 값)
+def home_line_values(pr, mode):
+    rows = list(home_rows(pr).values())[1:4]
+    return np.array([[pr[r & (pr.migration_quintile == c)][mode].sum() / pr[r & (pr.migration_quintile == c)]["exp_" + mode].sum() for r in rows] for c in range(1, 6)])
+
+
+@st.cache_resource(show_spinner=False)
+def home_lines(_D):
+    pr = _D["pairs"]
+    fig = make_subplots(rows=1, cols=2, shared_yaxes=True, horizontal_spacing=0.04, subplot_titles=["<b>All songs</b>", "<b>First-hit songs</b>"])
+    for col, mode in [(1, "obs_c"), (2, "home_c")]:
+        v = home_line_values(pr, mode)
+        for i, (nm, c) in enumerate(DIST_COLORS.items()):
+            fig.add_scatter(x=list(range(1, 6)), y=v[:, i], mode="lines+markers", name=nm, legendgroup=nm, showlegend=col == 1,
+                            line=dict(color=c, width=3), marker=dict(size=8, color=c), hovertemplate=nm + " · %{y:.2f}× expected<extra></extra>", row=1, col=col)
+        fig.add_hline(y=1, line_dash="dot", line_color="#888", row=1, col=col)
+    fig.update_yaxes(type="log", range=list(np.log10([0.08, 2.5])), tickvals=[0.125, 0.25, 0.5, 1, 2], ticktext=["⅛×", "¼×", "½×", "1×", "2×"], fixedrange=True)
+    fig.update_yaxes(title="Songs vs expected", row=1, col=1)
+    fig.update_xaxes(tickvals=list(range(1, 6)), ticktext=MIGRATION_LEVELS_EN, title="Migrants →", fixedrange=True)
+    fig.update_layout(height=330, margin=dict(t=40, l=10), legend=dict(orientation="h", x=0, y=-0.3, title=dict(text="Different language · ")))
+    return fig
+
+
+def home_result(pr, mode):
+    v = home_line_values(pr, mode); name = {v_: k for k, v_ in HOME_MODES.items()}[mode].lower()
+    return f"Different language, far apart: {name} go from {v[0, 2]:.2f}× to {v[4, 2]:.2f}× expected as migrants increase."
+
+
+def grid_result(pr, split):
+    rows = grid_rows(pr, split); q = pr.migration_quintile
+    pick = list(rows) if split in ("none", "lang") else ["Far · different language"]
+    m = lambda r, c: pr.observed_expected_ratio[r & (q == c)].median()
+    return " · ".join(f"{nm}: {m(rows[nm], 1):.1f}× → {m(rows[nm], 5):.1f}×" for nm in pick) + " (very few → very many migrants)"
 
 
 # ---- 클릭 처리: 새로 고른 점만 반영한다 (선택은 다시 그려도 남아 있으므로) ---------------------------
@@ -498,6 +550,7 @@ def render_data2():
     st.markdown("### ② Do songs follow migrant routes?")
     n = st.columns(3)[0].slider("Routes", 10, 60, D2_CIRCLE_N, step=5, key="circle_n")
     ev = st.plotly_chart(circles(D, n), width="content", key="net_circles", on_select="rerun", selection_mode="points")
+    muted("Zoom in: pick a country to compare its own top migrant routes and song routes.")
     codes, lab = market_choices(D["lookup"])
     clicked = new_click(ev, "_circles_last")
     if clicked in lab:
@@ -512,13 +565,18 @@ def render_data2():
     # ③
     st.divider()
     st.markdown("### ③ More migrants, more songs?")
+    st.markdown("**Songs vs expected** = songs that crossed ÷ songs expected from how many songs the start country sends out and the destination takes in. "
+                "<span style='color:#2166AC'><b>½×</b> half of expected</span> · <b>1×</b> as expected · <span style='color:#B2182B'><b>2×</b> twice expected</span>",
+                unsafe_allow_html=True)
     split = st.radio("Split", list(GRID_SPLITS), horizontal=True, key="grid_split", label_visibility="collapsed")
     st.plotly_chart(grid_figure(D, GRID_SPLITS[split]), width="stretch", key="grid_plot")
+    st.markdown(f"**{grid_result(D['pairs'], GRID_SPLITS[split])}**")
 
     # ④
     st.divider()
     st.markdown("### ④ Do migrant routes carry songs that hit first in the start country?")
     mode = st.radio("Songs", list(HOME_MODES), horizontal=True, key="home_mode", label_visibility="collapsed")
+    muted(HOME_DEF[HOME_MODES[mode]])
     st.session_state.setdefault("home_sel", (2, 5))
     # 방금 누른 칸은 그림을 그리기 전에 읽는다 (다시 한 번 그릴 필요가 없어 빠름)
     clicked = new_click(st.session_state.get("home_plot"), "_home_last")
@@ -526,17 +584,27 @@ def render_data2():
         st.session_state["home_sel"] = tuple(int(x) for x in clicked.split("|"))
     st.plotly_chart(home_figure(D, HOME_MODES[mode], st.session_state["home_sel"]), width="stretch", key="home_plot",
                     on_select="rerun", selection_mode="points")
+    st.markdown(f"**{home_result(D['pairs'], HOME_MODES[mode])}**")
+    st.plotly_chart(home_lines(D), width="stretch", key="home_lines")
     st.plotly_chart(home_routes(D, st.session_state["home_sel"]), width="stretch", key="home_routes")
     with st.expander("Definitions"):
-        st.markdown("Hit first in the start country = the song charted in that country alone before any other chart. "
-                    "If migrants carry songs, the routes they use should carry more of these songs.\n\n"
+        st.markdown("If migrants carry songs, the routes they use should carry more first-hit songs.\n\n"
                     "Each cell = songs that crossed between its country pairs ÷ songs expected from how many songs each country sends and receives (as in ③). "
                     "Faded cells have fewer than 30 songs.\n\n"
-                    "Checks for 'hit first in the start country', different languages: comparing within the same start country and distance band, "
+                    "Checks for first-hit songs, different languages: comparing within the same start country and distance band, "
                     "61 of 86 comparisons point the same way. Resampling countries, the rise holds at mid distance (99.8% of samples) and near (97%), not far apart.\n\n"
                     "Counts drop entries from each chart's first day (countries whose charts started late) and from 1 Jan 2017.")
+        fe_path = ROOT / "data2" / "fe_results.csv"
+        if fe_path.exists():
+            fe = pd.read_csv(fe_path).set_index(["songs", "distance"])
+            cell = lambda y, d: f"{fe.loc[(y, d), 'times']:.2f}× ({fe.loc[(y, d), 'low']:.2f}–{fe.loc[(y, d), 'high']:.2f})"
+            st.markdown("Another check: a model that also takes out each start and destination country's own level. "
+                        "Songs that cross when there are 10× more migrants (95% range):")
+            st.table(pd.DataFrame({"Different language": ["Near", "Mid", "Far"], "All songs": [cell("obs_c", d) for d in ["Near", "Mid", "Far"]],
+                                   "First-hit songs": [cell("home_c", d) for d in ["Near", "Mid", "Far"]]}).set_index("Different language"))
+            st.markdown("Same direction as the heatmap: first-hit songs drop only far apart. The ranges may be too narrow because one country appears in many pairs.")
 
     st.divider()
-    st.info("**Language sets the routes songs travel. Where languages differ, more migrants means more of the start country's own hits cross over, "
-            "but only between nearby countries; most of the rest is global hits passing through.**")
+    st.info("**Language sets the routes songs travel. Where languages differ, more migrants means more first-hit songs cross over, "
+            "but only between nearby countries; far apart, the rise comes from passing-through hits.**")
     muted("These are patterns that move together, not proof that migrants spread songs. The result holds after removing countries whose charts started late.")

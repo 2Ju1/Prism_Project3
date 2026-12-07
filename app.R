@@ -604,22 +604,26 @@ d2_circles <- function(u, n = D2_CIRCLE_N) {
   # 겹친 길 수와, 두 목록이 아무 관계 없을 때 우연히 겹칠 길 수
   n_song_ok <- sum(u$exp >= D2_SONG_MIN_EXPECTED)
   chance <- sum(people$exp >= D2_SONG_MIN_EXPECTED) * nrow(songs) / n_song_ok
+  same_p <- sum(people$shared_official_language == 1); same_s <- sum(songs$shared_official_language == 1)
+  ratio_txt <- if (chance > 0) sprintf(" · %.0f× chance, from only %d routes", length(both) / chance, length(both)) else ""
   items <- if (nrow(bk)) sprintf("<b>%d</b> %s – %s", seq_len(nrow(bk)), en(bk$a), en(bk$b)) else "none"
   both_list <- paste(vapply(split(items, ceiling(seq_along(items) / 4)), paste, "", collapse = "     "), collapse = "<br>")
   ann <- c(lapply(c(-CX, CX), function(s) lapply(seq_len(nrow(lab)), function(i)
              list(x = lab$x[i] + s, y = lab$y[i], text = lab$group[i], xanchor = lab$anchor[i], showarrow = FALSE, font = list(size = 13, color = "#666")))),
-           list(list(list(x = -CX, y = 1.4, text = sprintf("<b>Top %d routes: migrants vs expected</b>", n),
+           list(list(list(x = -CX, y = 1.75, text = sprintf("<b>Same language: %d/%d</b>", same_p, n), showarrow = FALSE, font = list(size = 22, color = RING_MIGRANT)),
+                     list(x = CX, y = 1.75, text = sprintf("<b>Same language: %d/%d</b>", same_s, n), showarrow = FALSE, font = list(size = 22, color = LANG_COLORS[2])),
+                     list(x = -CX, y = 1.4, text = sprintf("<b>Top %d routes: migrants vs expected</b>", n),
                           showarrow = FALSE, font = list(size = 15, color = RING_MIGRANT)),
                      list(x = CX, y = 1.4, text = sprintf("<b>Top %d routes: songs vs expected</b>", n),
                           showarrow = FALSE, font = list(size = 15, color = LANG_COLORS[2])),
                      list(x = 0, y = -1.3, yanchor = "top", showarrow = FALSE, font = list(size = 13, color = BOTH_COLOR),
-                          text = sprintf("<b>In both circles: %d routes</b> <span style='color:#777'>(by chance ≈ %.1f)</span><br>%s", length(both), chance, both_list)))))
+                          text = sprintf("<b>In both circles: %d routes</b> <span style='color:#777'>(by chance ≈ %.1f%s)</span><br>%s", length(both), chance, ratio_txt, both_list)))))
   ann <- unlist(ann, recursive = FALSE)
   ann <- c(ann, list(list(x = 0, y = -1.95, showarrow = FALSE, font = list(size = 13),
     text = sprintf("<span style='color:%s'>━</span> Migrant route   <span style='color:%s'>━</span> Song route · same language   <span style='color:%s'>━</span> Song route · different language   <span style='color:%s'>━</span> Overlap",
                    RING_MIGRANT, LANG_COLORS[2], LANG_COLORS[1], BOTH_COLOR))))
   fig %>% layout(annotations = ann, margin = list(l = 0, r = 0, t = 10, b = 0), plot_bgcolor = "white",
-                 xaxis = list(visible = FALSE, range = c(-CX - 2.4, CX + 2.4), fixedrange = TRUE), yaxis = list(visible = FALSE, range = c(-2.1, 1.6), scaleanchor = "x", fixedrange = TRUE)) %>%
+                 xaxis = list(visible = FALSE, range = c(-CX - 2.4, CX + 2.4), fixedrange = TRUE), yaxis = list(visible = FALSE, range = c(-2.1, 1.95), scaleanchor = "x", fixedrange = TRUE)) %>%
     event_register("plotly_click")
 }
 
@@ -721,12 +725,20 @@ journey_steps <- function(title, k = 5) {
 
 journey_summary <- function(title, k = 5) {
   g <- journey_groups(title, k); got <- g$j$country
-  chip <- function(color, label, a, b) sprintf("<span style='border:2px solid %s; border-radius:6px; padding:2px 8px; margin-left:8px; color:%s;'><b>%d/%d</b> %s</span>", color, color, a, b, label)
   mo <- setdiff(g$migrant, g$same); bo <- intersect(g$migrant, g$same); lo <- setdiff(g$same, g$migrant)
-  p(style = "font-size:16px;", HTML(paste0(sprintf("<b>%s</b> · %s → %d countries", g$j$title[1], en(g$origin), length(got) - 1),
-                 chip(RING_MIGRANT, "migrant partners only", sum(mo %in% got), length(mo)),
-                 chip(BOTH_COLOR, "both", sum(bo %in% got), length(bo)),
-                 chip(LANG_COLORS[2], "same language only", sum(lo %in% got), length(lo)))))
+  # 무리마다 '몇 곳 중 몇 곳에 올랐나'를 숫자와 짧은 막대로
+  card <- function(color, label, codes) {
+    a <- sum(codes %in% got); b <- length(codes); w <- if (b) round(100 * a / b) else 0
+    sprintf("<div style='flex:1; min-width:170px; border:2px solid %s; border-radius:8px; padding:8px 12px;'>
+<div style='font-size:13px; color:%s;'>%s</div><div style='font-size:24px; font-weight:700; color:%s;'>%d<span style='font-size:15px; color:#777;'> of %d charted</span></div>
+<div style='height:8px; background:#EEF0F2; border-radius:4px;'><div style='width:%d%%; height:8px; background:%s; border-radius:4px;'></div></div></div>",
+            color, color, label, color, a, b, w, color)
+  }
+  div(p(style = "font-size:16px; margin-bottom:6px;", HTML(sprintf("<b>%s</b> · started in %s · reached %d other countries", g$j$title[1], en(g$origin), length(got) - 1))),
+      div(style = "display:flex; gap:12px; flex-wrap:wrap;", HTML(paste0(
+        card(RING_MIGRANT, "Top migrant partners only", mo), card(BOTH_COLOR, "Both", bo), card(LANG_COLORS[2], "Same language only", lo)))),
+      p(class = "text-muted", style = "margin-top:6px;",
+        HTML(sprintf("Map: <b>outline</b> = countries we compare · <b style='color:%s'>filled</b> = countries where the song charted · ★ = start. One song is one example; ② checks all routes.", SONG_COLOR))))
 }
 
 # ---- 이주민 수 × 나라쌍 조건 히트맵 -------------------------------------------------------
@@ -783,6 +795,15 @@ grid_figure <- function(split) {
            yaxis = list(title = "", tickvals = ys, ticktext = names(rows), fixedrange = TRUE, showgrid = FALSE, zeroline = FALSE, automargin = TRUE))
 }
 
+# ③ 한 줄 결과: 이주민 아주 적음 → 아주 많음일 때 칸 값 (히트맵과 같은 가운데 값)
+grid_result <- function(split) {
+  rows <- grid_rows(split); q <- pairs_d2$migration_quintile
+  m <- function(r, c) median(pairs_d2$observed_expected_ratio[r & q == c])
+  pick <- switch(split, none = names(rows), lang = names(rows), both = c("Far · different language"))
+  paste(vapply(pick, function(nm) sprintf("%s: %.1f× → %.1f×", nm, m(rows[[nm]], 1), m(rows[[nm]], 5)), ""), collapse = " · ") |>
+    paste("(very few → very many migrants)")
+}
+
 # ---- ④ 이주민 길로 넘어가는 건 출발 나라에서 먼저 뜬 곡일까? ------------------------------------------
 # build/build_data2_hidden.py가 만든 자료 (차트 시작일 기록을 뺀 '곡이 넘어감').
 #  pair_home.csv: 모든 방향 나라쌍의 넘어간 곡 수(obs_c)와 그중 출발 나라에서 먼저 뜬 곡 수(home_c)
@@ -800,7 +821,20 @@ if (!is.null(PAIR_HOME) && lang_ready) {
     pairs_d2[[paste0("exp_", col)]] <- out[pairs_d2$source_market] * inn[pairs_d2$target_market] / sum(pairs_d2[[col]])
   }
 }
-HOME_MODES <- c("All songs" = "obs_c", "Hits passing through" = "pass_c", "Songs that hit first in the start country" = "home_c")
+HOME_MODES <- c("All songs" = "obs_c", "Passing-through hits" = "pass_c", "First-hit songs" = "home_c")
+HOME_DEF <- c(obs_c = "Every song that charted in the start country and then entered the destination's chart for the first time.",
+              pass_c = "Songs that had charted somewhere else first, or debuted in several countries on the same day.",
+              home_c = "Songs whose first chart day was in the start country alone, before any other country. This does not mean the song was made there.")
+DIST_COLORS <- c(Near = "#08306B", Mid = "#2171B5", Far = "#6BAED6")
+# 확인용 고정효과 결과 (build/build_data2_fe.R)
+FE <- if (file.exists(file.path("data2", "fe_results.csv"))) read.csv(file.path("data2", "fe_results.csv"), stringsAsFactors = FALSE) else NULL
+fe_table <- function() {
+  if (is.null(FE)) return(NULL)
+  cell <- function(y, d) { r <- FE[FE$songs == y & FE$distance == d, ]; sprintf("%.2f× (%.2f–%.2f)", r$times, r$low, r$high) }
+  tags$table(class = "table table-condensed", style = "width:auto;",
+    tags$tr(tags$th("Different language"), tags$th("All songs"), tags$th("First-hit songs")),
+    lapply(c("Near", "Mid", "Far"), function(d) tags$tr(tags$td(d), tags$td(cell("obs_c", d)), tags$td(cell("home_c", d)))))
+}
 HOME_MIN_SONGS <- 30  # 칸의 곡이 이보다 적으면 흐리게
 # 히트맵: 가로 이주민 수 5묶음, 세로 = 공용어 같음(비교용) + 공용어 다름 × 거리 3줄.
 # 칸 = 그 칸 나라쌍들로 넘어간 곡 수 합 / 예상 곡 수 합 (③과 같은 '예상의 몇 배', 곡 종류는 버튼으로)
@@ -854,14 +888,39 @@ home_routes <- function(sel = c(2, 5), n = 8) {
   lab <- sprintf("%s → %s", en(s$source_market), en(s$target_market))
   ex <- ifelse(nzchar(s$home_ex), paste0("<br>e.g. ", gsub(" | ", "<br>e.g. ", s$home_ex, fixed = TRUE)), "")
   plot_ly(y = factor(lab, levels = lab)) %>%
-    add_bars(x = s$home_c, name = "Hit first in the start country", orientation = "h", marker = list(color = HOME_COLOR),
+    add_bars(x = s$home_c, name = "First-hit songs", orientation = "h", marker = list(color = HOME_COLOR),
              hovertext = sprintf("%s<br>%d of %d songs hit first in %s%s", lab, s$home_c, s$obs_c, en(s$source_market), ex), hoverinfo = "text") %>%
-    add_bars(x = s$pass_c, name = "Passing through", orientation = "h", marker = list(color = "#C3CCD3"),
+    add_bars(x = s$pass_c, name = "Passing-through hits", orientation = "h", marker = list(color = "#C3CCD3"),
              hovertext = sprintf("%s<br>%d songs started elsewhere", lab, s$pass_c), hoverinfo = "text") %>%
     layout(barmode = "stack", margin = list(t = 30, l = 10), xaxis = list(title = "Songs that crossed", fixedrange = TRUE),
            yaxis = list(title = "", fixedrange = TRUE, automargin = TRUE),
            title = list(text = sprintf("<b>%s · migrants: %s</b> — busiest routes", names(home_rows())[sel[1]], MIGRATION_LEVELS_EN[sel[2]]), font = list(size = 14), x = 0),
            legend = list(orientation = "h", y = -0.2, x = 0)) %>% config(displayModeBar = FALSE)
+}
+# 공용어가 다른 나라쌍만: 거리(가까움·중간·멂)별로 이주민 수에 따라 '예상의 몇 배'가 어떻게 바뀌나 (히트맵과 같은 값)
+home_line_values <- function(mode) {
+  rows <- home_rows()[2:4]
+  sapply(rows, function(r) vapply(1:5, function(c) { s <- pairs_d2[r & pairs_d2$migration_quintile == c, , drop = FALSE]; sum(s[[mode]]) / sum(s[[paste0("exp_", mode)]]) }, 0))
+}
+home_lines <- function() {
+  panel <- function(mode, title, show_legend) {
+    v <- home_line_values(mode); fig <- plot_ly()
+    for (i in 1:3) fig <- fig %>% add_trace(type = "scatter", mode = "lines+markers", x = 1:5, y = v[, i], name = names(DIST_COLORS)[i], legendgroup = names(DIST_COLORS)[i],
+                                            showlegend = show_legend, line = list(color = DIST_COLORS[i], width = 3), marker = list(size = 8, color = DIST_COLORS[i]),
+                                            hovertemplate = paste0(names(DIST_COLORS)[i], " · %{y:.2f}× expected<extra></extra>"))
+    fig <- fig %>% add_trace(type = "scatter", mode = "lines", x = c(0.8, 5.2), y = c(1, 1), line = list(dash = "dot", color = "#888", width = 1),
+                             hoverinfo = "skip", showlegend = FALSE)
+    fig %>% layout(annotations = list(list(x = 0.5, y = 1.08, xref = "paper", yref = "paper", text = sprintf("<b>%s</b>", title), showarrow = FALSE, font = list(size = 14))))
+  }
+  ax_y <- list(type = "log", range = log10(c(0.08, 2.5)), tickvals = c(0.125, 0.25, 0.5, 1, 2), ticktext = c("⅛×", "¼×", "½×", "1×", "2×"), title = "Songs vs expected", fixedrange = TRUE)
+  ax_x <- list(tickvals = 1:5, ticktext = MIGRATION_LEVELS_EN, fixedrange = TRUE, title = "Migrants →")
+  subplot(panel("obs_c", "All songs", TRUE), panel("home_c", "First-hit songs", FALSE), shareY = TRUE, titleX = TRUE, margin = 0.04) %>%
+    layout(yaxis = ax_y, xaxis = ax_x, xaxis2 = ax_x, margin = list(t = 40),
+           legend = list(orientation = "h", x = 0, y = -0.3, title = list(text = "Different language · "))) %>% config(displayModeBar = FALSE)
+}
+home_result <- function(mode) {
+  v <- home_line_values(mode)
+  sprintf("Different language, far apart: %s go from %.2f× to %.2f× expected as migrants increase.", tolower(names(HOME_MODES)[HOME_MODES == mode]), v[1, 3], v[5, 3])
 }
 if (!exists("%||%")) `%||%` <- function(a, b) if (is.null(a)) b else a
 
@@ -892,7 +951,8 @@ data2_ui <- function() {
     hr(),
     h3("② Do songs follow migrant routes?"),
     fluidRow(column(4, sliderInput("circle_n", "Routes", min = 10, max = 60, value = D2_CIRCLE_N, step = 5))),
-    plotlyOutput("net_circles", height = "500px"),
+    plotlyOutput("net_circles", height = "540px"),
+    muted("Zoom in: pick a country to compare its own top migrant routes and song routes."),
     fluidRow(column(4, selectInput("net_focus", "Country (or click a dot)", c("All countries" = D2_ALL, d2_market_choices), selected = "MX")),
              column(3, sliderInput("focus_n", "Routes", min = 3, max = 10, value = D2_FOCUS_N, step = 1)),
              column(5, uiOutput("net_title"))),
@@ -900,26 +960,34 @@ data2_ui <- function() {
 
     hr(),
     h3("③ More migrants, more songs?"),
+    p(HTML("<b>Songs vs expected</b> = songs that crossed ÷ songs expected from how many songs the start country sends out and the destination takes in. "),
+      HTML("<span style='color:#2166AC'><b>½×</b> half of expected</span> · <b>1×</b> as expected · <span style='color:#B2182B'><b>2×</b> twice expected</span>")),
     radioButtons("grid_split", NULL, GRID_SPLITS, inline = TRUE),
     uiOutput("grid_ui"),
+    uiOutput("grid_result"),
 
     hr(),
     h3("④ Do migrant routes carry songs that hit first in the start country?"),
     radioButtons("home_mode", NULL, HOME_MODES, inline = TRUE),
+    uiOutput("home_def"),
     plotlyOutput("home_plot", height = "420px"),
+    uiOutput("home_result"),
+    plotlyOutput("home_lines", height = "330px"),
     plotlyOutput("home_routes", height = "330px"),
     tags$details(style = "margin-top: 10px; color: #777;", tags$summary("Definitions"),
-      p("Hit first in the start country = the song charted in that country alone before any other chart. ",
-        "If migrants carry songs, the routes they use should carry more of these songs."),
+      p("If migrants carry songs, the routes they use should carry more first-hit songs."),
       p("Each cell = songs that crossed between its country pairs ÷ songs expected from how many songs each country sends and receives (as in ③). ",
         "Faded cells have fewer than 30 songs."),
-      p("Checks for 'hit first in the start country', different languages: comparing within the same start country and distance band, 61 of 86 comparisons point the same way. ",
+      p("Checks for first-hit songs, different languages: comparing within the same start country and distance band, 61 of 86 comparisons point the same way. ",
         "Resampling countries, the rise holds at mid distance (99.8% of samples) and near (97%), not far apart."),
-      p("Counts drop entries from each chart's first day (countries whose charts started late) and from 1 Jan 2017.")),
+      p("Counts drop entries from each chart's first day (countries whose charts started late) and from 1 Jan 2017."),
+      p("Another check: a model that also takes out each start and destination country's own level. Songs that cross when there are 10× more migrants (95% range):"),
+      fe_table(),
+      p("Same direction as the heatmap: first-hit songs drop only far apart. The ranges may be too narrow because one country appears in many pairs.")),
 
     hr(),
     div(class = "alert alert-info", style = "font-size: 17px;",
-        strong("Language sets the routes songs travel. Where languages differ, more migrants means more of the start country's own hits cross over, but only between nearby countries; most of the rest is global hits passing through.")),
+        strong("Language sets the routes songs travel. Where languages differ, more migrants means more first-hit songs cross over, but only between nearby countries; far apart, the rise comes from passing-through hits.")),
     muted("These are patterns that move together, not proof that migrants spread songs. The result holds after removing countries whose charts started late.")
   )
 }
@@ -1644,6 +1712,10 @@ server <- function(input, output, session) {
 
   # ④ 이주민이 길을 낼 때
   home_sel <- reactiveVal(c(2, 5))
+  output$home_def <- renderUI({ req(input$home_mode); p(class = "text-muted", HOME_DEF[[input$home_mode]]) })
+  output$home_result <- renderUI({ req(lang_ready, input$home_mode); p(style = "font-size:16px; margin-top:6px;", strong(home_result(input$home_mode))) })
+  output$home_lines <- renderPlotly({ req(lang_ready); home_lines() })
+  output$grid_result <- renderUI({ req(lang_ready, input$grid_split); p(style = "font-size:16px; margin-top:6px;", strong(grid_result(input$grid_split))) })
   output$home_plot <- renderPlotly({ req(lang_ready, input$home_mode); home_figure(input$home_mode, home_sel()) })
   output$home_routes <- renderPlotly({ req(lang_ready); home_routes(home_sel()) })
   observeEvent(event_data("plotly_click", source = "home_plot"), {

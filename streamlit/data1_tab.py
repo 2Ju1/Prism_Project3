@@ -47,16 +47,16 @@ def fmt_int(x):
 @st.cache_resource(show_spinner="Loading Data 1...")  # 읽기만 하므로 복사하지 않고 같은 자료를 씀
 def load():
     r = {n: pd.read_csv(RES / f"{n}.csv.gz") for n in ["calendar", "markets", "rank_streams", "early_bins", "definitions"]}
-    r["meta"] = json.loads((RES / "metadata.json").read_text())
-    en = json.loads((SH / "data1_en.json").read_text())
+    r["meta"] = json.loads((RES / "metadata.json").read_text(encoding="utf-8"))
+    en = json.loads((SH / "data1_en.json").read_text(encoding="utf-8"))
     r["names"], r["copy"] = en["markets"], en["copy"]
-    w = json.loads((SH / "firstweek.json").read_text())
+    w = json.loads((SH / "firstweek.json").read_text(encoding="utf-8"))
     for k, v in w.items():
         if isinstance(v, dict):
             w[k] = pd.DataFrame(v)
     r["W"] = w
     r["sound"] = pd.read_csv(SH / "sound_map.csv.gz")
-    r["audio_counts"] = json.loads((SH / "audio_counts.json").read_text())
+    r["audio_counts"] = json.loads((SH / "audio_counts.json").read_text(encoding="utf-8"))
     a = lambda n: pd.read_csv(AUD / n)
     r["audio"] = dict(songs=a("songs_v2.csv.gz"), loadings=a("loadings_v2.csv.gz"), cv=a("cv_results_v2.csv"), cv_single=a("cv_results_single_v2.csv"),
                       forest=a("forest_v2.csv"), forest_single=a("forest_single_v2.csv"), count=a("count_forest_v2.csv"),

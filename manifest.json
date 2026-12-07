@@ -2202,7 +2202,7 @@
       "checksum": "7a88dec0b743621c14c8ba20c2bc1ad4"
     },
     "app.R": {
-      "checksum": "3ac54edf7d4bc28d089a7a2483bc968b"
+      "checksum": "16d4b9546ecb9d5129b81afd1e523087"
     },
     "cache/catalog_loo_accuracy.rds": {
       "checksum": "058eb66e8bf2596f1e99a1a167532f57"
@@ -2593,6 +2593,9 @@
     },
     "data1/data1_story.rds": {
       "checksum": "c345342bdc2d7e715ce38d10194a673f"
+    },
+    "data2/fe_results.csv": {
+      "checksum": "75de2b4d59ba50071e5f9abe85499a80"
     },
     "data2/hidden_routes.csv": {
       "checksum": "788821a269011eb62935af6d4d575a66"
